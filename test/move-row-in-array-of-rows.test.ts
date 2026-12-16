@@ -52,6 +52,18 @@ describe('moveRowInArrayOfRows', () => {
   });
 
   describe('direction overrides', () => {
+    it('places a group before a later target', () => {
+      const rows = [0, 1, 2, 3, 4, 5];
+      const result = moveRowInArrayOfRows(rows, [0, 1, 2], [4], -1);
+      expect(result).toEqual([3, 0, 1, 2, 4, 5]);
+    });
+
+    it('places a group after an earlier target', () => {
+      const rows = [0, 1, 2, 3, 4, 5];
+      const result = moveRowInArrayOfRows(rows, [4, 5], [1, 2], 1);
+      expect(result).toEqual([0, 1, 2, 4, 5, 3]);
+    });
+
     it('should handle override -1 (force before target)', () => {
       const rows = [0, 1, 2, 3, 4, 5];
       const result = moveRowInArrayOfRows(rows, [1], [4], -1);

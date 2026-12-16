@@ -12,6 +12,8 @@ import {
   addRowBefore,
   deleteRow,
   mergeCells,
+  moveTableColumn,
+  moveTableRow,
   splitCell,
   splitCellWithType,
   setCellAttr,
@@ -725,6 +727,30 @@ describe('toggleHeaderColumn', () => {
       toggleHeaderColumn,
       doc(table(tr(c11, c11), tr(c11, c11))),
     ));
+});
+
+describe('moving groups of cells', () => {
+  it('moves three rows past one row without splitting the next rowspan', () => {
+    const group = [tr(c(1, 3, 'a<cursor>'), c11), tr(c11), tr(c11)];
+    const target = tr(c11, c11);
+    const next = [tr(c(1, 3, 'b'), c11), tr(c11), tr(c11)];
+    test(
+      doc(table(...group, target, ...next)),
+      moveTableRow({ from: 0, to: 3 }),
+      doc(table(target, ...group, ...next)),
+    );
+  });
+
+  it('keeps cells aligned when moving three columns past one column', () => {
+    const a = c(3, 1, 'a<cursor>');
+    const b = c(3, 1, 'b');
+    const target = td(p('target'));
+    test(
+      doc(table(tr(a, c11, b), tr(c11, c11, c11, target, c11, c11, c11))),
+      moveTableColumn({ from: 0, to: 3 }),
+      doc(table(tr(c11, a, b), tr(target, c11, c11, c11, c11, c11, c11))),
+    );
+  });
 });
 
 describe('toggleHeader', () => {
