@@ -36,8 +36,16 @@ export function moveRow(moveRowParams: MoveRowParams): boolean {
   const table = findTable($pos);
   if (!table) return false;
 
-  const indexesOriginRow = getSelectionRangeInRow(tr, originIndex)?.indexes;
-  const indexesTargetRow = getSelectionRangeInRow(tr, targetIndex)?.indexes;
+  const indexesOriginRow = getSelectionRangeInRow(
+    tr.doc,
+    table,
+    originIndex,
+  )?.indexes;
+  const indexesTargetRow = getSelectionRangeInRow(
+    tr.doc,
+    table,
+    targetIndex,
+  )?.indexes;
 
   if (!indexesOriginRow || !indexesTargetRow) return false;
 

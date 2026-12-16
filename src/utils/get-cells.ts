@@ -1,9 +1,6 @@
-import type { Selection } from 'prosemirror-state';
-
 import { TableMap } from '../tablemap';
 
 import type { FindNodeResult } from './query';
-import { findTable } from './query';
 
 /**
  * Returns an array of cells in a column at the specified column index.
@@ -12,13 +9,8 @@ import { findTable } from './query';
  */
 export function getCellsInColumn(
   columnIndex: number,
-  selection: Selection,
+  table: FindNodeResult,
 ): FindNodeResult[] | undefined {
-  const table = findTable(selection.$from);
-  if (!table) {
-    return;
-  }
-
   const map = TableMap.get(table.node);
 
   if (columnIndex < 0 || columnIndex > map.width - 1) {
@@ -46,13 +38,8 @@ export function getCellsInColumn(
  */
 export function getCellsInRow(
   rowIndex: number,
-  selection: Selection,
+  table: FindNodeResult,
 ): FindNodeResult[] | undefined {
-  const table = findTable(selection.$from);
-  if (!table) {
-    return;
-  }
-
   const map = TableMap.get(table.node);
 
   if (rowIndex < 0 || rowIndex > map.height - 1) {
