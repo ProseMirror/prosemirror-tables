@@ -1,5 +1,5 @@
 import ist from 'ist';
-import { describe, it } from 'vitest';
+import { describe, it, vi } from 'vitest';
 
 import { TableMap } from '../src';
 import type { Rect } from '../src';
@@ -53,6 +53,34 @@ describe('TableMap', () => {
       ).map.join(', '),
       '1, 6, 6, 1, 13, 18, 1, 13, 18',
     );
+  });
+
+  it('includes earlier spans when a later row is wider', () => {
+    ist(TableMap.get(table(tr(c(2, 2)), tr(c11))).width, 3);
+  });
+
+  it('stops counting all spans that end on the same row', () => {
+    const map = TableMap.get(
+      table(
+        tr(c(2, 3), c11, c11),
+        tr(c(1, 2), c11),
+        tr(c11),
+        tr(c11, c11, c11, c11),
+      ),
+    );
+    ist(map.width, 4);
+    ist(map.problems, null);
+  });
+
+  it('reads a linear number of rows even after a rowspan', () => {
+    const node = table(
+      tr(c(1, 2), c11),
+      tr(c11),
+      ...Array.from({ length: 50 }, () => tr(c11, c11)),
+    );
+    const readRow = vi.spyOn(node, 'child');
+    ist(TableMap.get(node).problems, null);
+    ist(readRow.mock.calls.length <= 3 * node.childCount);
   });
 
   it('finds the right shape for larger rectangles', () => {

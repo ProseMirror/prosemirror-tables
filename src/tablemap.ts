@@ -316,25 +316,23 @@ function computeMap(table: Node): TableMap {
 
 function findWidth(table: Node): number {
   let width = -1;
-  let hasRowSpan = false;
+  // Count columns covered by earlier rows until the first row outside each span.
+  let spanning = 0;
+  const ending: number[] = [];
   for (let row = 0; row < table.childCount; row++) {
     const rowNode = table.child(row);
-    let rowWidth = 0;
-    if (hasRowSpan)
-      for (let j = 0; j < row; j++) {
-        const prevRow = table.child(j);
-        for (let i = 0; i < prevRow.childCount; i++) {
-          const cell = prevRow.child(i);
-          if (j + cell.attrs.rowspan > row) rowWidth += cell.attrs.colspan;
-        }
-      }
+    spanning -= ending[row] ?? 0;
+    let rowWidth = spanning;
     for (let i = 0; i < rowNode.childCount; i++) {
-      const cell = rowNode.child(i);
-      rowWidth += cell.attrs.colspan;
-      if (cell.attrs.rowspan > 1) hasRowSpan = true;
+      const { colspan, rowspan } = rowNode.child(i).attrs as CellAttrs;
+      rowWidth += colspan;
+      if (rowspan > 1) {
+        spanning += colspan;
+        const end = row + Math.ceil(rowspan);
+        if (end < table.childCount) ending[end] = (ending[end] ?? 0) + colspan;
+      }
     }
-    if (width == -1) width = rowWidth;
-    else if (width != rowWidth) width = Math.max(width, rowWidth);
+    width = Math.max(width, rowWidth);
   }
   return width;
 }
