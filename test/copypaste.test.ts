@@ -132,6 +132,18 @@ describe('clipCells', () => {
       [c11, c11],
     ]));
 
+  it('keeps only the column widths that fit after the preceding cell', () => {
+    const wide = td({ colspan: 3, colwidth: [100, 180, 240] }, p('x'));
+    test(table('<a>', tr(c11, wide), '<b>'), 3, 1, [
+      [c11, td({ colspan: 2, colwidth: [100, 180] }, p('x'))],
+    ]);
+  });
+
+  it('clears colwidth when a repeated cell loses its only set width', () => {
+    const wide = td({ colspan: 2, colwidth: [0, 180] }, p('x'));
+    test(table('<a>', tr(wide), '<b>'), 3, 1, [[wide, c11]]);
+  });
+
   it('clips off excess colspan', () =>
     test(table('<a>', tr(c(2, 2), c11), tr(c11), '<b>'), 4, 2, [
       [c(2, 2), c11, c(1, 2)],
