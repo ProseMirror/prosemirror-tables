@@ -80,8 +80,9 @@ export function pastedCells(slice: Slice): Area | null {
 
 // Compute the width and height of a set of cells, and make sure each
 // row has the same number of cells.
-function ensureRectangular(schema: Schema, rows: Fragment[]): Area {
-  const widths: ColWidths = [];
+function ensureRectangular(schema: Schema, rows: Fragment[]): Area | null {
+  // Empty rows need padding unless cells from earlier rows already cover them.
+  const widths: ColWidths = Array<number>(rows.length).fill(0);
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     for (let j = row.childCount - 1; j >= 0; j--) {
@@ -92,6 +93,7 @@ function ensureRectangular(schema: Schema, rows: Fragment[]): Area {
   }
   let width = 0;
   for (let r = 0; r < widths.length; r++) width = Math.max(width, widths[r]);
+  if (width === 0) return null;
   for (let r = 0; r < widths.length; r++) {
     if (r >= rows.length) rows.push(Fragment.empty);
     if (widths[r] < width) {
