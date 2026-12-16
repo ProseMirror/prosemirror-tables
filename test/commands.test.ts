@@ -12,6 +12,8 @@ import {
   addRowBefore,
   deleteRow,
   mergeCells,
+  moveTableColumn,
+  moveTableRow,
   splitCell,
   splitCellWithType,
   setCellAttr,
@@ -52,6 +54,60 @@ function test(
   if (result == null) ist(ran, false);
   else ist(state.doc, result, eq);
 }
+
+describe('moveTableRow and moveTableColumn', () => {
+  it('moves a row with the cursor outside the table without changing the selection', () => {
+    const a = td(p('a<target>'));
+    const b = td(p('b'));
+    const input = doc(p('<cursor>'), table(tr(a), tr(b)));
+    const selection = selectionFor(input);
+    let state = EditorState.create({ doc: input, selection });
+    const move = moveTableRow({
+      from: 0,
+      to: 1,
+      pos: input.tag.target,
+      select: false,
+    });
+    ist(move(state));
+    move(state, (transaction) => (state = state.apply(transaction)));
+    ist(state.doc, doc(p(), table(tr(b), tr(a))), eq);
+    ist(state.selection.eq(selection));
+  });
+
+  it('rejects indexes that only exist in the table with the cursor', () => {
+    const other = table(tr(cCursor, c11), tr(c11, c11));
+    const input = doc(other, table(tr(td(p('<target>')))));
+    const pos = input.tag.target;
+    test(input, moveTableRow({ from: 0, to: 1, pos }), null);
+    test(input, moveTableColumn({ from: 1, to: 0, pos }), null);
+  });
+
+  it('uses rowspans in the target table when the cursor is in another table', () => {
+    const other = table(tr(cCursor), tr(c11), tr(c11));
+    const a = c(1, 2, 'a<target>');
+    const b = td(p('b'));
+    const lastRow = tr(td(p('c')), td(p('d')));
+    const input = doc(other, table(tr(a, c11), tr(b), lastRow));
+    test(
+      input,
+      moveTableRow({ from: 0, to: 2, pos: input.tag.target }),
+      doc(other, table(lastRow, tr(a, c11), tr(b))),
+    );
+  });
+
+  it('uses colspans in the target table when the cursor is in another table', () => {
+    const other = table(tr(cCursor, c11, c11));
+    const a = c(2, 1, 'a<target>');
+    const b = td(p('b'));
+    const d = td(p('d'));
+    const input = doc(other, table(tr(a, c11), tr(b, c11, d)));
+    test(
+      input,
+      moveTableColumn({ from: 0, to: 2, pos: input.tag.target }),
+      doc(other, table(tr(c11, a), tr(d, b, c11))),
+    );
+  });
+});
 
 describe('addColumnAfter', () => {
   it('can add a plain column', () =>

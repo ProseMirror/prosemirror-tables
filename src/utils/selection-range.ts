@@ -1,7 +1,7 @@
-import type { ResolvedPos } from 'prosemirror-model';
-import type { Transaction } from 'prosemirror-state';
+import type { Node, ResolvedPos } from 'prosemirror-model';
 
 import { getCellsInColumn, getCellsInRow } from './get-cells';
+import type { FindNodeResult } from './query';
 
 export type CellSelectionRange = {
   $anchor: ResolvedPos;
@@ -21,7 +21,8 @@ export type CellSelectionRange = {
  * @internal
  */
 export function getSelectionRangeInColumn(
-  tr: Transaction,
+  doc: Node,
+  table: FindNodeResult,
   startColIndex: number,
   endColIndex: number = startColIndex,
 ): CellSelectionRange | undefined {
@@ -30,7 +31,7 @@ export function getSelectionRangeInColumn(
 
   // looking for selection start column (startIndex)
   for (let i = startColIndex; i >= 0; i--) {
-    const cells = getCellsInColumn(i, tr.selection);
+    const cells = getCellsInColumn(i, table);
     if (cells) {
       cells.forEach((cell) => {
         const maybeEndIndex = cell.node.attrs.colspan + i - 1;
@@ -45,7 +46,7 @@ export function getSelectionRangeInColumn(
   }
   // looking for selection end column (endIndex)
   for (let i = startColIndex; i <= endIndex; i++) {
-    const cells = getCellsInColumn(i, tr.selection);
+    const cells = getCellsInColumn(i, table);
     if (cells) {
       cells.forEach((cell) => {
         const maybeEndIndex = cell.node.attrs.colspan + i - 1;
@@ -59,27 +60,28 @@ export function getSelectionRangeInColumn(
   // filter out columns without cells (where all rows have colspan > 1 in the same column)
   const indexes = [];
   for (let i = startIndex; i <= endIndex; i++) {
-    const maybeCells = getCellsInColumn(i, tr.selection);
+    const maybeCells = getCellsInColumn(i, table);
     if (maybeCells && maybeCells.length > 0) {
       indexes.push(i);
     }
   }
+  if (indexes.length === 0) return;
   startIndex = indexes[0];
   endIndex = indexes[indexes.length - 1];
 
-  const firstSelectedColumnCells = getCellsInColumn(startIndex, tr.selection);
-  const firstRowCells = getCellsInRow(0, tr.selection);
+  const firstSelectedColumnCells = getCellsInColumn(startIndex, table);
+  const firstRowCells = getCellsInRow(0, table);
   if (!firstSelectedColumnCells || !firstRowCells) {
     return;
   }
 
-  const $anchor = tr.doc.resolve(
+  const $anchor = doc.resolve(
     firstSelectedColumnCells[firstSelectedColumnCells.length - 1].pos,
   );
 
   let headCell;
   for (let i = endIndex; i >= startIndex; i--) {
-    const columnCells = getCellsInColumn(i, tr.selection);
+    const columnCells = getCellsInColumn(i, table);
     if (columnCells && columnCells.length > 0) {
       for (let j = firstRowCells.length - 1; j >= 0; j--) {
         if (firstRowCells[j].pos === columnCells[0].pos) {
@@ -96,7 +98,7 @@ export function getSelectionRangeInColumn(
     return;
   }
 
-  const $head = tr.doc.resolve(headCell.pos);
+  const $head = doc.resolve(headCell.pos);
   return { $anchor, $head, indexes };
 }
 
@@ -111,7 +113,8 @@ export function getSelectionRangeInColumn(
  * @internal
  */
 export function getSelectionRangeInRow(
-  tr: Transaction,
+  doc: Node,
+  table: FindNodeResult,
   startRowIndex: number,
   endRowIndex: number = startRowIndex,
 ): CellSelectionRange | undefined {
@@ -120,7 +123,7 @@ export function getSelectionRangeInRow(
 
   // looking for selection start row (startIndex)
   for (let i = startRowIndex; i >= 0; i--) {
-    const cells = getCellsInRow(i, tr.selection);
+    const cells = getCellsInRow(i, table);
     if (cells) {
       cells.forEach((cell) => {
         const maybeEndIndex = cell.node.attrs.rowspan + i - 1;
@@ -135,7 +138,7 @@ export function getSelectionRangeInRow(
   }
   // looking for selection end row (endIndex)
   for (let i = startRowIndex; i <= endIndex; i++) {
-    const cells = getCellsInRow(i, tr.selection);
+    const cells = getCellsInRow(i, table);
     if (cells) {
       cells.forEach((cell) => {
         const maybeEndIndex = cell.node.attrs.rowspan + i - 1;
@@ -149,27 +152,28 @@ export function getSelectionRangeInRow(
   // filter out rows without cells (where all columns have rowspan > 1 in the same row)
   const indexes = [];
   for (let i = startIndex; i <= endIndex; i++) {
-    const maybeCells = getCellsInRow(i, tr.selection);
+    const maybeCells = getCellsInRow(i, table);
     if (maybeCells && maybeCells.length > 0) {
       indexes.push(i);
     }
   }
+  if (indexes.length === 0) return;
   startIndex = indexes[0];
   endIndex = indexes[indexes.length - 1];
 
-  const firstSelectedRowCells = getCellsInRow(startIndex, tr.selection);
-  const firstColumnCells = getCellsInColumn(0, tr.selection);
+  const firstSelectedRowCells = getCellsInRow(startIndex, table);
+  const firstColumnCells = getCellsInColumn(0, table);
   if (!firstSelectedRowCells || !firstColumnCells) {
     return;
   }
 
-  const $anchor = tr.doc.resolve(
+  const $anchor = doc.resolve(
     firstSelectedRowCells[firstSelectedRowCells.length - 1].pos,
   );
 
   let headCell;
   for (let i = endIndex; i >= startIndex; i--) {
-    const rowCells = getCellsInRow(i, tr.selection);
+    const rowCells = getCellsInRow(i, table);
     if (rowCells && rowCells.length > 0) {
       for (let j = firstColumnCells.length - 1; j >= 0; j--) {
         if (firstColumnCells[j].pos === rowCells[0].pos) {
@@ -186,6 +190,6 @@ export function getSelectionRangeInRow(
     return;
   }
 
-  const $head = tr.doc.resolve(headCell.pos);
+  const $head = doc.resolve(headCell.pos);
   return { $anchor, $head, indexes };
 }

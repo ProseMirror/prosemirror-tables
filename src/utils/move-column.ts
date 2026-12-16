@@ -38,11 +38,13 @@ export function moveColumn(moveColParams: MoveColumnParams): boolean {
   if (!table) return false;
 
   const indexesOriginColumn = getSelectionRangeInColumn(
-    tr,
+    tr.doc,
+    table,
     originIndex,
   )?.indexes;
   const indexesTargetColumn = getSelectionRangeInColumn(
-    tr,
+    tr.doc,
+    table,
     targetIndex,
   )?.indexes;
 
