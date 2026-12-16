@@ -136,7 +136,7 @@ export function clipCells(
           cell = cell.type.createChecked(
             removeColSpan(
               cell.attrs as CellAttrs,
-              cell.attrs.colspan,
+              newWidth - col,
               col + cell.attrs.colspan - newWidth,
             ),
             cell.content,
