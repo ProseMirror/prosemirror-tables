@@ -92,6 +92,25 @@ describe('pastedCells', () => {
       [cEmpty],
     ]));
 
+  it('fills leading, intermediate and trailing empty rows', () =>
+    test(table('<a>', tr(), tr(c11, c11), tr(), tr(c11), tr(), '<b>'), 2, 5, [
+      [cEmpty, cEmpty],
+      [c11, c11],
+      [cEmpty, cEmpty],
+      [c11, cEmpty],
+      [cEmpty, cEmpty],
+    ]));
+
+  it('leaves a row covered by a rowspan empty', () =>
+    test(table('<a>', tr(c(2, 2)), tr(), tr(c11, c11), '<b>'), 2, 3, [
+      [c(2, 2)],
+      [],
+      [c11, c11],
+    ]));
+
+  it('returns null when none of the rows contain cells', () =>
+    test(table('<a>', tr(), tr(), '<b>'), null, null));
+
   it('returns null for non-cell selection', () =>
     test(doc(p('foo<a>bar'), p('baz<b>')), null, null, null));
 });
