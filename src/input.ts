@@ -237,7 +237,9 @@ export function handleMouseDown(
       $anchor = view.state.doc.resolve(anchor);
     } else if (domInCell(view, event.target as Node) != startDOMCell) {
       // Moving out of the initial cell -- start a new cell selection
-      $anchor = cellUnderMouse(view, startEvent);
+      if (!startDOMCell || !view.dom.contains(startDOMCell)) return stop();
+      const pos = view.posAtDOM(startDOMCell, 0);
+      $anchor = cellAround(view.state.doc.resolve(pos));
       if (!$anchor) return stop();
     }
     if ($anchor) setCellSelection($anchor, event);
