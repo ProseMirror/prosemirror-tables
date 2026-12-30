@@ -131,7 +131,8 @@ export function handlePaste(
   _: ClipboardEvent,
   slice: Slice,
 ): boolean {
-  if (!isInTable(view.state)) return false;
+  // Leave file-only pastes to other handlers without clearing selected cells.
+  if (slice.content.size === 0 || !isInTable(view.state)) return false;
   let cells = pastedCells(slice);
   const sel = view.state.selection;
   if (sel instanceof CellSelection) {
