@@ -3,10 +3,37 @@ import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { describe, expect, it } from 'vitest';
 
-import { arrow } from '../src/input';
+import { arrow, handlePaste } from '../src/input';
 
 import type { TaggedNode } from './build';
-import { c11, cCursor, cCursorBefore, selectionFor, table, tr } from './build';
+import {
+  c11,
+  cAnchor,
+  cCursor,
+  cCursorBefore,
+  cHead,
+  doc,
+  selectionFor,
+  table,
+  tr,
+} from './build';
+
+describe('handlePaste', () => {
+  it('leaves selected cells unchanged when the clipboard has no text or HTML', () => {
+    const content = doc(table(tr(cAnchor, cHead)));
+    const state = EditorState.create({
+      doc: content,
+      selection: selectionFor(content),
+    });
+    const view = new EditorView(null, { state, handlePaste });
+    try {
+      expect(view.pasteText('')).toBe(false);
+      expect(view.state).toBe(state);
+    } finally {
+      view.destroy();
+    }
+  });
+});
 
 function test(
   doc: TaggedNode,
